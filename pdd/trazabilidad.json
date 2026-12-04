@@ -1,0 +1,32 @@
+{
+  "proyecto": "HemoProof — Banco de sangre con selección de unidades verificada formalmente",
+  "ciclo": [
+    { "n": 1, "titulo": "Revisar la intención", "descripcion": "Preguntas en lenguaje natural respondidas por el responsable del banco de sangre.", "artefacto": "pdd/01_intencion.md" },
+    { "n": 2, "titulo": "Dividir la intención", "descripcion": "Lo formalizable va a Verus; lo demás a tests o a la frontera de confianza.", "artefacto": "pdd/02_division.md" },
+    { "n": 3, "titulo": "Generar verificaciones", "descripcion": "El agente escribe spec, código, pruebas y tests.", "artefacto": "verified/src/lib.rs" },
+    { "n": 4, "titulo": "Aprobar la especificación", "descripcion": "El humano revisa ~40 líneas de spec, no todo el código.", "artefacto": "pdd/03_aprobacion_spec.md" },
+    { "n": 5, "titulo": "Buscar huecos", "descripcion": "Mutantes: bugs plantados que Verus debe rechazar.", "artefacto": "mutants/mutantes.json" },
+    { "n": 6, "titulo": "Frontera de confianza", "descripcion": "Piezas no demostradas, declaradas y respaldadas con tests.", "artefacto": "pdd/04_frontera_confianza.md" },
+    { "n": 7, "titulo": "Integración continua", "descripcion": "Verus, mutantes y tests corren en cada push.", "artefacto": ".github/workflows/pdd.yml" }
+  ],
+  "requisitos": [
+    { "id": "R1", "tipo": "formal", "intencion": "Un paciente solo recibe glóbulos rojos de un grupo ABO compatible (O es donante universal, AB es receptor universal).", "evidencia": "abo_compatible() ensures res == abo_compatible_spec" },
+    { "id": "R2", "tipo": "formal", "intencion": "Un paciente Rh negativo nunca recibe sangre Rh positivo.", "evidencia": "rh_compatible() ensures res == rh_compatible_spec" },
+    { "id": "R3", "tipo": "formal", "intencion": "Nunca se transfunde una unidad vencida; una unidad que vence hoy ya no se usa.", "evidencia": "vigente() ensures res == vigente_spec" },
+    { "id": "R4", "tipo": "formal", "intencion": "Una transfusión es segura si y solo si cumple R1, R2 y R3 a la vez.", "evidencia": "puede_transfundir() ensures res == transfusion_segura" },
+    { "id": "R5", "tipo": "formal", "intencion": "Si hay unidades seguras se entrega la que vence primero (FEFO); si se responde 'ninguna' es porque realmente no había ninguna segura.", "evidencia": "seleccionar_unidad() ensures seleccion_correcta (bucle con invariante)" },
+    { "id": "L1", "tipo": "lema", "intencion": "O negativo es donante universal.", "evidencia": "proof fn lema_o_negativo_donante_universal" },
+    { "id": "L2", "tipo": "lema", "intencion": "AB positivo es receptor universal.", "evidencia": "proof fn lema_ab_positivo_receptor_universal" },
+    { "id": "L3", "tipo": "lema", "intencion": "Ninguna unidad Rh+ es segura para un paciente Rh-.", "evidencia": "proof fn lema_nunca_rh_positivo_a_negativo" },
+    { "id": "L4", "tipo": "lema", "intencion": "Un paciente del grupo O solo puede recibir sangre O.", "evidencia": "proof fn lema_receptor_o_solo_recibe_o" },
+    { "id": "L5", "tipo": "lema", "intencion": "Una unidad vencida nunca es segura, para ningún paciente.", "evidencia": "proof fn lema_vencida_nunca_se_usa" },
+    { "id": "T1", "tipo": "confiado", "intencion": "El texto 'A+' se traduce correctamente a los tipos verificados.", "evidencia": "tcb/dominio.rs · t1_ida_y_vuelta_de_los_8_grupos, t1_rechaza_textos_invalidos" },
+    { "id": "T2", "tipo": "confiado", "intencion": "El reloj del sistema entrega la fecha real de hoy.", "evidencia": "tcb/reloj.rs · t2_hoy_es_una_fecha_razonable" },
+    { "id": "T3", "tipo": "confiado", "intencion": "La conversión fecha → número de día respeta el orden de las fechas.", "evidencia": "tcb/reloj.rs · t3_es_monotona_dia_a_dia" },
+    { "id": "T4", "tipo": "confiado", "intencion": "El inventario entregado al núcleo contiene solo unidades disponibles.", "evidencia": "tcb/db.rs · t4_disponibles_excluye_las_transfundidas" },
+    { "id": "T5", "tipo": "confiado", "intencion": "Una misma bolsa no puede transfundirse dos veces (registro todo-o-nada).", "evidencia": "tcb/db.rs · t5_no_se_puede_usar_dos_veces_la_misma_unidad" },
+    { "id": "T6", "tipo": "confiado", "intencion": "El handler HTTP entrega y registra exactamente la unidad que eligió el núcleo.", "evidencia": "api.rs · t6_handler_registra_la_unidad_elegida" },
+    { "id": "I1", "tipo": "test", "intencion": "Datos inválidos (grupo 'Z+', fecha mal escrita) se rechazan con un mensaje claro.", "evidencia": "api.rs · t6_rechaza_datos_invalidos; reloj.rs · fecha_invalida_se_rechaza" },
+    { "id": "I2", "tipo": "test", "intencion": "El personal ve por qué se descartó cada unidad del inventario.", "evidencia": "Prueba manual en la interfaz (video demostrativo)" }
+  ]
+}

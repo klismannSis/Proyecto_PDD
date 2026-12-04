@@ -1,0 +1,63 @@
+{
+  "fecha": "3 dic. 2026, 10:43 p. m.",
+  "total": 8,
+  "rechazados": 8,
+  "mutantes": [
+    {
+      "id": "M1",
+      "requisito": "R1",
+      "descripcion": "Un donante A puede dar a un paciente O",
+      "resultado": "rechazado",
+      "detalle": "error: postcondition not satisfied"
+    },
+    {
+      "id": "M2",
+      "requisito": "R1",
+      "descripcion": "Un donante AB puede dar a cualquier grupo",
+      "resultado": "rechazado",
+      "detalle": "error: postcondition not satisfied"
+    },
+    {
+      "id": "M3",
+      "requisito": "R2",
+      "descripcion": "Sangre Rh+ se acepta para un paciente Rh-",
+      "resultado": "rechazado",
+      "detalle": "error: postcondition not satisfied"
+    },
+    {
+      "id": "M4",
+      "requisito": "R3",
+      "descripcion": "Una unidad que vence hoy se considera vigente (<= en vez de <)",
+      "resultado": "rechazado",
+      "detalle": "error: postcondition not satisfied"
+    },
+    {
+      "id": "M5",
+      "requisito": "R4",
+      "descripcion": "Se olvida revisar la fecha de vencimiento",
+      "resultado": "rechazado",
+      "detalle": "error: postcondition not satisfied"
+    },
+    {
+      "id": "M6",
+      "requisito": "R5",
+      "descripcion": "Se elige la unidad que vence ÚLTIMO (rompe FEFO)",
+      "resultado": "rechazado",
+      "detalle": "error: invariant not satisfied at end of loop body"
+    },
+    {
+      "id": "M7",
+      "requisito": "R5",
+      "descripcion": "El bucle no revisa la última unidad del inventario",
+      "resultado": "rechazado",
+      "detalle": "error: postcondition not satisfied"
+    },
+    {
+      "id": "M8",
+      "requisito": "R5",
+      "descripcion": "La selección solo mira el grupo ABO (ignora Rh y vencimiento)",
+      "resultado": "rechazado",
+      "detalle": "error: invariant not satisfied at end of loop body"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "hemoproof-pdd",
+  "private": true,
+  "description": "Banco de sangre con selección de unidades verificada formalmente (Proof-Driven Development con Rust + Verus)",
+  "scripts": {
+    "verificar": "node scripts/verificar.mjs",
+    "mutantes": "node scripts/mutantes.mjs",
+    "test": "cargo test --workspace",
+    "backend": "cargo run -p backend",
+    "frontend:instalar": "npm --prefix frontend install",
+    "frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "pdd": "node scripts/verificar.mjs && node scripts/mutantes.mjs && cargo test --workspace"
+  }
+}

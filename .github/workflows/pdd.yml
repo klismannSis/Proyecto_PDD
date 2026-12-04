@@ -1,0 +1,54 @@
+# MOVER ESTE ARCHIVO A: .github/workflows/pdd.yml  (GitHub solo ejecuta workflows desde esa carpeta)
+# Paso 7 del ciclo PDD: la evidencia se exige en cada push / pull request.
+# Si alguien cambia una regla médica sin actualizar la especificación, el build queda en rojo.
+name: PDD — verificación formal
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verus:
+    name: Verus + mutantes
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Descargar Verus (última versión)
+        run: |
+          gh release download --repo verus-lang/verus --pattern '*x86-linux.zip' --dir "$HOME"
+          cd "$HOME" && unzip -q verus-*-x86-linux.zip
+          echo "VERUS=$HOME/verus-x86-linux/verus" >> "$GITHUB_ENV"
+
+      - name: Instalar el toolchain de Rust que pide Verus
+        run: |
+          TOOLCHAIN=$(jq -r '.verus.toolchain' "$HOME/verus-x86-linux/version.json")
+          echo "Toolchain requerido: $TOOLCHAIN"
+          rustup toolchain install "$TOOLCHAIN"
+          "$VERUS" --version
+
+      - name: "Paso 3: verificación formal (verified/src/lib.rs)"
+        run: node scripts/verificar.mjs
+
+      - name: "Paso 5: mutation testing de la especificación"
+        run: node scripts/mutantes.mjs
+
+  tests:
+    name: Tests de la frontera de confianza + build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests de Rust (núcleo + T1–T6)
+        run: cargo test --workspace
+      - name: Build del frontend React
+        run: |
+          npm --prefix frontend ci
+          npm --prefix frontend run build

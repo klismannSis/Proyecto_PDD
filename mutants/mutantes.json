@@ -1,0 +1,61 @@
+{
+  "descripcion": "Paso 5 del ciclo PDD: cada mutante planta UN bug en verified/src/lib.rs. Verus debe rechazar todos. Si alguno se acepta, la especificación no está restringiendo esa parte del código ('vibe verification').",
+  "mutantes": [
+    {
+      "id": "M1",
+      "requisito": "R1",
+      "descripcion": "Un donante A puede dar a un paciente O",
+      "buscar": "GrupoAbo::A => match receptor {\n            GrupoAbo::A => true,",
+      "reemplazar": "GrupoAbo::A => match receptor {\n            GrupoAbo::O => true,\n            GrupoAbo::A => true,"
+    },
+    {
+      "id": "M2",
+      "requisito": "R1",
+      "descripcion": "Un donante AB puede dar a cualquier grupo",
+      "buscar": "GrupoAbo::AB => match receptor {\n            GrupoAbo::AB => true,\n            _ => false,",
+      "reemplazar": "GrupoAbo::AB => match receptor {\n            GrupoAbo::AB => true,\n            _ => true,"
+    },
+    {
+      "id": "M3",
+      "requisito": "R2",
+      "descripcion": "Sangre Rh+ se acepta para un paciente Rh-",
+      "buscar": "FactorRh::Negativo => false,",
+      "reemplazar": "FactorRh::Negativo => true,"
+    },
+    {
+      "id": "M4",
+      "requisito": "R3",
+      "descripcion": "Una unidad que vence hoy se considera vigente (<= en vez de <)",
+      "buscar": "res == vigente_spec(u, hoy),\n{\n    hoy < u.vence",
+      "reemplazar": "res == vigente_spec(u, hoy),\n{\n    hoy <= u.vence"
+    },
+    {
+      "id": "M5",
+      "requisito": "R4",
+      "descripcion": "Se olvida revisar la fecha de vencimiento",
+      "buscar": "abo_compatible(u.abo, rec_abo) && rh_compatible(u.rh, rec_rh) && vigente(u, hoy)",
+      "reemplazar": "abo_compatible(u.abo, rec_abo) && rh_compatible(u.rh, rec_rh)"
+    },
+    {
+      "id": "M6",
+      "requisito": "R5",
+      "descripcion": "Se elige la unidad que vence ÚLTIMO (rompe FEFO)",
+      "buscar": "if u.vence < inv[m].vence {",
+      "reemplazar": "if u.vence > inv[m].vence {"
+    },
+    {
+      "id": "M7",
+      "requisito": "R5",
+      "descripcion": "El bucle no revisa la última unidad del inventario",
+      "buscar": "while i < inv.len()",
+      "reemplazar": "while i + 1 < inv.len()"
+    },
+    {
+      "id": "M8",
+      "requisito": "R5",
+      "descripcion": "La selección solo mira el grupo ABO (ignora Rh y vencimiento)",
+      "buscar": "if puede_transfundir(u, rec_abo, rec_rh, hoy) {",
+      "reemplazar": "if abo_compatible(u.abo, rec_abo) {"
+    }
+  ]
+}
