@@ -1,4 +1,3 @@
-# MOVER ESTE ARCHIVO A: .github/workflows/pdd.yml  (GitHub solo ejecuta workflows desde esa carpeta)
 # Paso 7 del ciclo PDD: la evidencia se exige en cada push / pull request.
 # Si alguien cambia una regla médica sin actualizar la especificación, el build queda en rojo.
 name: PDD — verificación formal
@@ -13,21 +12,23 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ github.token }}
+      VERUS_VERSION: 0.2026.11.29.f823b28
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
 
-      - name: Descargar Verus (última versión)
+      - name: Descargar Verus (misma versión usada en desarrollo)
         run: |
-          gh release download --repo verus-lang/verus --pattern '*x86-linux.zip' --dir "$HOME"
+          gh release download "release/$VERUS_VERSION" --repo verus-lang/verus --pattern '*x86-linux.zip' --dir "$HOME"
           cd "$HOME" && unzip -q verus-*-x86-linux.zip
           echo "VERUS=$HOME/verus-x86-linux/verus" >> "$GITHUB_ENV"
 
       - name: Instalar el toolchain de Rust que pide Verus
         run: |
-          TOOLCHAIN=$(jq -r '.verus.toolchain' "$HOME/verus-x86-linux/version.json")
+          # version.json trae p.ej. "1.100.0-x86_64-unknown-linux-gnu (overridden by ...)": nos quedamos con la primera palabra
+          TOOLCHAIN=$(jq -r '.verus.toolchain' "$HOME/verus-x86-linux/version.json" | cut -d' ' -f1)
           echo "Toolchain requerido: $TOOLCHAIN"
           rustup toolchain install "$TOOLCHAIN"
           "$VERUS" --version
@@ -42,8 +43,8 @@ jobs:
     name: Tests de la frontera de confianza + build
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Tests de Rust (núcleo + T1–T6)
